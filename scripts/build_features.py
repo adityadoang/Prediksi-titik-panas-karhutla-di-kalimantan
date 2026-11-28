@@ -17,9 +17,9 @@ import pandas as pd
 GRID_SIZE = 0.1
 HOURS_PER_DAY = 24
 
-HOURLY_CSV = Path("hourly_weather.csv")
-RAW_CSV = Path("nasa_viirs_kalimantan_raw.csv")
-OUT_CSV = Path("data_karhutla_dengan_cuaca.csv")
+HOURLY_CSV = Path("data/hourly_weather.csv")
+RAW_CSV = Path("data/nasa_viirs_kalimantan_raw.csv")
+OUT_CSV = Path("data/data_karhutla_dengan_cuaca.csv")
 
 
 def build_daily(hourly: pd.DataFrame) -> pd.DataFrame:
@@ -66,7 +66,7 @@ def main() -> None:
 
     daily = build_daily(hourly)
 
-    grid = pd.read_csv("grid_cells.csv")
+    grid = pd.read_csv("data/grid_cells.csv")
     frp = pd.read_csv(
         RAW_CSV,
         usecols=["latitude", "longitude", "acq_date", "acq_time", "frp",

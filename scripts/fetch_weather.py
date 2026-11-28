@@ -15,13 +15,13 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-RAW_CSV = Path("nasa_viirs_kalimantan_raw.csv")
-OUT_CSV = Path("hourly_weather.csv")
-GRID_CSV = Path("grid_cells.csv")
+RAW_CSV = Path("data/nasa_viirs_kalimantan_raw.csv")
+OUT_CSV = Path("data/hourly_weatherbaru.csv")
+GRID_CSV = Path("data/grid_cells.csv")
 
 GRID_SIZE = 0.1          # derajat, resolusi ERA5-Land
 BATCH_SIZE = 50          # koordinat per request
-START_DATE = "2026-10-11"  # 7 hari padding sebelum data FRP pertama
+START_DATE = "2024-10-11"  # 7 hari padding sebelum data FRP pertama
 END_DATE = "2026-11-02"    # 1 hari setelah data FRP terakhir
 
 HOURLY_VARS = (

@@ -18,8 +18,8 @@ Projek ini bertujuan membangun model Jaringan Syaraf Tiruan yang mampu mempredik
 - **Wilayah Cakupan**: Pulau Kalimantan (Bounding Box koordinat: 108.5°BT s/d 119.5°BT, -4.5°LS s/d 4.5°LU).
 - **Periode Pengambilan Data**: 18 Oktober – 01 November 2026 (**15 hari** puncak musim kebakaran) — data ditarik per hari via `day_range=1`.
 - **Jumlah Data Riil**: **35.826 sampel titik api** (terdeteksi satelit VIIRS), diambil langsung dari API real-time NASA (live satelit).
-- **File Data Mentah**: `nasa_viirs_kalimantan_raw.csv` (35.827 baris; satu baris FRP 529,28 MW dibuang saat *cleaning* sebagai outlier).
-- **File Data Bersih Siap Pakai**: `data_karhutla_kalimantan_cleaned.csv`
+- - **File Data Mentah**: `data/nasa_viirs_kalimantan_raw.csv` (35.827 baris; satu baris FRP 529,28 MW dibuang saat *cleaning* sebagai outlier).
+- **File Data Bersih Siap Pakai**: `data/data_karhutla_kalimantan_cleaned.csv`
 
 ---
 
@@ -71,7 +71,7 @@ Dihitung dari koordinat dan waktu saja (**tidak memakai target**, sehingga bebas
 
 ## 4. Eksplorasi Data & Matriks Korelasi
 
-![Matriks Korelasi Fitur](matriks_korelasi_fitur.png)
+![Matriks Korelasi Fitur](outputs/matriks_korelasi_fitur.png)
 
 ### Deskripsi Grafik Matriks Korelasi:
 Heatmap **Korelasi Pearson** di atas menunjukkan kekuatan hubungan linier antar variabel (skala -1 hingga +1):
@@ -166,9 +166,9 @@ Model sangat akurat pada titik api ringan (MAE 1,45 MW) dan masih *underestimate
 
 ## 7. Visualisasi & Inferensi Lapangan
 
-![Hasil Evaluasi Model JST](hasil_evaluasi_jst.png)
+![Hasil Evaluasi Model JST](outputs/hasil_evaluasi_jst.png)
 
-Grafik evaluasi model tersimpan di `hasil_evaluasi_jst.png`, memuat:
+Grafik evaluasi model tersimpan di `outputs/hasil_evaluasi_jst.png`, memuat:
 1. **Kurva Loss Pelatihan & Validasi JST**: konvergensi stabil; LR diturunkan otomatis 4 kali hingga early stopping di epoch 132.
 2. **Scatter Plot FRP Aktual vs Prediksi**: keselarasan terhadap garis ideal $y = x$ (R² = 0,5274).
 3. **Distribusi Residual Error**: terpusat di sekitar nol (median residual ≈ 0).
@@ -192,13 +192,21 @@ Contoh keluaran simulasi (model final):
 ## 8. Struktur Berkas di Direktori
 ```text
 C:/vibing/
-├── data_karhutla_kalimantan_cleaned.csv  # Dataset riil bersih NASA FIRMS (35.826 baris)
-├── nasa_viirs_kalimantan_raw.csv         # Data mentah langsung dari satelit (35.827 baris)
-├── projek_jst_karhutla.ipynb             # Notebook Jupyter lengkap (semua sel tereksekusi)
-├── hasil_evaluasi_jst.png                # Visualisasi Loss, Scatter, Residual, & Error per Band
-├── matriks_korelasi_fitur.png            # Heatmap korelasi antar fitur
-├── README.md                             # Dokumentasi resmi dan laporan teknis
-└── experiments/                          # Skrip eksperimen pembanding (baseline, XGBoost, ablasi fitur)
+├── data/                                    # Dataset & artefak data
+│   ├── data_karhutla_kalimantan_cleaned.csv # Dataset riil bersih NASA FIRMS (35.826 baris)
+│   ├── nasa_viirs_kalimantan_raw.csv        # Data mentah langsung dari satelit (35.827 baris)
+│   ├── data_karhutla_dengan_cuaca.csv       # Dataset + fitur cuaca ERA5 (pengembangan lanjutan)
+│   ├── hourly_weather.csv                   # Cuaca hourly per sel grid (ERA5 via Open-Meteo)
+│   └── grid_cells.csv                       # Pemetaan sel grid 0.1° untuk pipeline cuaca
+├── outputs/                                 # Visualisasi hasil
+│   ├── hasil_evaluasi_jst.png               # Loss, Scatter, Residual, & Error per Band
+│   └── matriks_korelasi_fitur.png           # Heatmap korelasi antar fitur
+├── scripts/                                 # Pipeline pengambilan & rekayasa data cuaca
+│   ├── fetch_weather.py                     # Unduh cuaca historis ERA5 (Open-Meteo Archive API)
+│   └── build_features.py                    # Gabungkan cuaca + titik panas VIIRS
+├── projek_jst_karhutla.ipynb                # Notebook Jupyter lengkap (semua sel tereksekusi)
+├── README.md                                # Dokumentasi resmi dan laporan teknis
+└── experiments/                             # Skrip eksperimen pembanding (baseline, XGBoost, ablasi fitur)
 ```
 
 ---
