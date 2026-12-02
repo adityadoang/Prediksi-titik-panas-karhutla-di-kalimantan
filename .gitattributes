@@ -1,2 +1,5 @@
 data/data_karhutla_dengan_cuaca.csv filter=lfs diff=lfs merge=lfs -text
 data/data_karhutla_noaa20_dengan_cuaca.csv filter=lfs diff=lfs merge=lfs -text
+data/data_karhutla_noaa20_dengan_cuaca_2026.csv filter=lfs diff=lfs merge=lfs -text
+data/data_karhutla_dengan_cuaca_2026.csv filter=lfs diff=lfs merge=lfs -text
+data/fitur_lahan_titik.csv filter=lfs diff=lfs merge=lfs -text

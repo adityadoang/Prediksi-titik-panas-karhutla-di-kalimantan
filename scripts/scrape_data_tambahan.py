@@ -272,6 +272,7 @@ def langkah_gambut() -> None:
         raise RuntimeError(f"Tidak ada .shp di {zip_path}")
     bagian = []
     from pyproj import CRS, Transformer
+    from shapely.geometry import box
 
     for shp in shps:
         crs = gpd.read_file(shp, rows=1).crs or CRS.from_epsg(4326)
@@ -285,6 +286,15 @@ def langkah_gambut() -> None:
         if g.crs is None:
             g = g.set_crs(4326)
         g = g.to_crs(4326)
+        # PEATMAP Asia Tenggara = satu multipoligon raksasa: pecah jadi poligon-poligon kecil, ambil yang di
+        # kotak Kalimantan saja, baru diperbaiki & dipotong (jauh lebih cepat daripada memproses satu bentuk raksasa)
+        g = g.explode(index_parts=False, ignore_index=True)
+        bb = g.geometry.bounds
+        g = g[(bb.maxx >= LON_MIN) & (bb.minx <= LON_MAX) & (bb.maxy >= LAT_MIN) & (bb.miny <= LAT_MAX)].copy()
+        g["geometry"] = g.geometry.make_valid()
+        g = g.explode(index_parts=False, ignore_index=True)
+        g = g[g.geometry.geom_type.isin(["Polygon", "MultiPolygon"])]
+        g = gpd.clip(g, box(LON_MIN, LAT_MIN, LON_MAX, LAT_MAX))
         if len(g):
             bagian.append(g[["geometry"]].assign(sumber=shp.stem))
             log(f"  {shp.name}: {len(g):,} poligon di Kalimantan")
@@ -292,7 +302,6 @@ def langkah_gambut() -> None:
         raise RuntimeError("PEATMAP tidak berisi poligon di kotak Kalimantan - cek isi zip")
     gambut = pd.concat(bagian, ignore_index=True)
     gambut = gpd.GeoDataFrame(gambut, geometry="geometry", crs=4326)
-    gambut["geometry"] = gambut.geometry.make_valid()
     out = DATA / "gambut_kalimantan.gpkg"
     gambut.to_file(out, layer="gambut", driver="GPKG")
     luas = gambut.to_crs(6933).area.sum() / 1e6
