@@ -3,6 +3,16 @@ Gabungkan data VIIRS NRT 2026 (data/nasa_viirs_kalimantan_2026_raw.csv)
 dengan cuaca harian 2026 (data/daily_weather_2026.csv) dan grid_cells.csv
 menjadi data/data_karhutla_dengan_cuaca_2026.csv dengan skema 54 kolom
 yang identik dengan data/data_karhutla_dengan_cuaca.csv (2021-2025).
+
+Revisi 2 Des 2026:
+- Titik sebelum 1 Oktober (padding) TIDAK dibuang lagi, supaya fitur histori
+  api (past_1d/3d/7d/14d_cnt) di awal Oktober bisa dihitung. Notebook hanya
+  mengevaluasi titik mulai EVAL_START_26 = 2026-10-01.
+- Pemetaan kuantil soil moisture hanya dipakai kalau file cuaca 2026 masih
+  berskala m3/m3 (Open-Meteo), dan sekarang dicocokkan ke bulan yang sama
+  (bukan ke distribusi setahun penuh yang menghapus sinyal musim kemarau).
+  Kalau daily_weather_2026.csv sudah diambil ulang dari NASA POWER
+  (scripts/fetch_weather_2026.py versi baru), pemetaan tidak diperlukan.
 """
 
 from pathlib import Path
@@ -25,11 +35,18 @@ def main() -> None:
 
     # 1. Baca cuaca 2026 & selaraskan skala soil_moisture ke indeks 0-1 (seperti daily_weather.csv)
     dw26 = pd.read_csv(DW_2026)
-    dw_hist_sm = pd.read_csv(DW_HIST, usecols=["soil_moisture_0_to_7cm_mean"])["soil_moisture_0_to_7cm_mean"].values
 
     sm26 = dw26["soil_moisture_0_to_7cm_mean"].values.astype(np.float64)
     land_mask = sm26 > 0
-    if land_mask.any():
+    skala_m3 = np.nanmax(sm26) <= 0.75  # NASA POWER GWETTOP = indeks 0-1 (median ~0.9); Open-Meteo = m3/m3 (maks ~0.6)
+    if skala_m3:
+        bulan = dw26["date"].str[5:7].unique()
+        dw_hist = pd.read_csv(DW_HIST, usecols=["date", "soil_moisture_0_to_7cm_mean"])
+        dw_hist_sm = dw_hist.loc[dw_hist["date"].str[5:7].isin(bulan), "soil_moisture_0_to_7cm_mean"].values
+        print(f"Soil moisture 2026 berskala m3/m3 -> dipetakan ke indeks NASA POWER bulan {sorted(bulan)}")
+    else:
+        print("Soil moisture 2026 sudah berskala indeks 0-1 (NASA POWER) -> tanpa pemetaan")
+    if skala_m3 and land_mask.any():
         qs = np.linspace(0, 100, 101)
         q_src = np.percentile(sm26[land_mask], qs)
         q_dst = np.percentile(dw_hist_sm, qs)
@@ -49,9 +66,9 @@ def main() -> None:
         dw26[f"soil_min_{w}d"] = g["soil_moisture_0_to_7cm_mean"].transform(lambda s: s.shift(1).rolling(w, min_periods=1).min())
         dw26[f"vpd_max_{w}d"] = g["vapour_pressure_deficit_max"].transform(lambda s: s.shift(1).rolling(w, min_periods=1).max())
 
-    # 3. Baca VIIRS 2026 & filter ke periode Okt-Nov 2026 (2026-10-01 s/d 2026-11-30)
+    # 3. Baca VIIRS 2026 (padding sebelum 1 Okt ikut disimpan untuk fitur histori api)
     viirs = pd.read_csv(RAW_2026)
-    viirs = viirs[(viirs["acq_date"] >= "2026-10-01") & (viirs["acq_date"] <= "2026-11-30")].reset_index(drop=True)
+    viirs = viirs[viirs["acq_date"] <= "2026-11-30"].reset_index(drop=True)
 
     # Petakan ke cell_id terdekat dari grid_cells.csv (0.5 deg)
     grid = pd.read_csv(GRID_CSV)

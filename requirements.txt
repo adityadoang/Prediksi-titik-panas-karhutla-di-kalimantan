@@ -1,0 +1,14 @@
+numpy
+pandas
+scipy
+matplotlib
+seaborn
+scikit-learn
+torch
+lightgbm
+xgboost
+catboost
+shap
+lime
+requests
+jupyter

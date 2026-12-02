@@ -1,7 +1,13 @@
 """
 Tarik data hotspot VIIRS S-NPP (Near Real-Time) untuk Kalimantan
-periode 24 Sep - 30 Nov 2026 (Okt-Nov 2026 + 7 hari padding untuk fitur lag)
-menggunakan NASA FIRMS Area API.
+periode 31 Agu - 30 Nov 2026 (Okt-Nov 2026 + 31 hari padding) menggunakan
+NASA FIRMS Area API.
+
+Revisi 2 Des 2026: padding dinaikkan dari 7 ke 31 hari karena early warning
+memakai fitur histori api sampai 30 hari (fire_roll_30d, fire_days_30d) dan
+model FRP memakai past_14d_cnt. File lama hanya berisi 24 Sep - 2 Nov
+(hari 2 Nov pun baru terisi sebagian), jadi jalankan ulang setelah tanggal
+akhir lewat supaya 30 November sudah lengkap.
 
 Jalankan dengan environment variable FIRMS_MAP_KEY:
     $env:FIRMS_MAP_KEY="<MAP_KEY>"; python -u scripts/fetch_viirs_2026.py
@@ -22,7 +28,7 @@ OUT_CSV = Path("data/nasa_viirs_kalimantan_2026_raw.csv")
 SOURCE = "VIIRS_SNPP_NRT"
 BBOX = "108.7,-4.25,119.5,4.45"  # Kalimantan (selaras dengan raw 2021-2025)
 
-START_DATE = date(2026, 9, 24)
+START_DATE = date(2026, 8, 31)
 END_DATE = date(2026, 11, 30)
 STEP_DAYS = 5  # Batas maksimum per request API FIRMS (1..5 hari)
 

@@ -1,0 +1,161 @@
+Fitur,Grup,Mean |SHAP|
+m_max_ti5,Footprint M-band 750 m & latar,0.1373725979195606
+max_ti5_008,Agregasi tetangga multi-radius,0.12478126734075987
+scan,Piksel sensor sendiri,0.1077790406537243
+max_ti5_005,Agregasi tetangga multi-radius,0.10209104112307449
+scan_track_ratio,Piksel sensor sendiri,0.0865683186755709
+mean_ti5_150,Agregasi tetangga multi-radius,0.08028765626395187
+mean_ti5_045,Agregasi tetangga multi-radius,0.0703513290048438
+latitude,Lokasi,0.06945414698177475
+max_excess_ti5_018,Footprint M-band 750 m & latar,0.06534210784468933
+track,Piksel sensor sendiri,0.062398849589102696
+nn1_dlon,Piksel tetangga terdekat (K=5),0.05659499198852203
+longitude,Lokasi,0.0562756867407693
+ti5_rel_gauss,Piksel tetangga terdekat (K=5),0.04831477238596391
+max_ti5_018,Agregasi tetangga multi-radius,0.046587111853312026
+mean_ti4_008,Agregasi tetangga multi-radius,0.043174867756140906
+bright_ti4,Piksel sensor sendiri,0.04149286872803515
+m_cnt,Footprint M-band 750 m & latar,0.03950903672975629
+mean_ti4_005,Agregasi tetangga multi-radius,0.03927183511738245
+cnt_005,Agregasi tetangga multi-radius,0.03799254081680849
+nn2_ti5,Piksel tetangga terdekat (K=5),0.03785411306009609
+rad_x_area,Piksel sensor sendiri,0.03703471547654775
+nn1_ti5,Piksel tetangga terdekat (K=5),0.03658140813942076
+pixel_area,Piksel sensor sendiri,0.03343732125904925
+max_ti4_008,Agregasi tetangga multi-radius,0.03310435476142178
+m_mean_ti4,Footprint M-band 750 m & latar,0.03279348781726212
+max_ti4_005,Agregasi tetangga multi-radius,0.032626271596726035
+mean_ti5_018,Agregasi tetangga multi-radius,0.03233913142359786
+nn3_ti5,Piksel tetangga terdekat (K=5),0.0318452117204021
+hour_cos,Waktu & musim,0.031209933951454213
+m_sum_rad,Footprint M-band 750 m & latar,0.030346878239951323
+bg_ti5_ring,Footprint M-band 750 m & latar,0.030095563827221266
+max_ti5_150,Agregasi tetangga multi-radius,0.029330035395027338
+nbr_gauss_ti4,Piksel tetangga terdekat (K=5),0.029186481487535613
+nn1_dist,Piksel tetangga terdekat (K=5),0.02824978724008766
+nn4_ti5,Piksel tetangga terdekat (K=5),0.028016503589754764
+ti4_day,Piksel sensor sendiri,0.027375287648525214
+m_max_ti4,Footprint M-band 750 m & latar,0.026434841399249658
+cnt_045,Agregasi tetangga multi-radius,0.026432445313218714
+max_rad_008,Agregasi tetangga multi-radius,0.025294013886543842
+cnt_008,Agregasi tetangga multi-radius,0.024803072526272164
+sum_rad_008,Agregasi tetangga multi-radius,0.02419141516532027
+doy_cos,Waktu & musim,0.023205066131249105
+max_ti5_045,Agregasi tetangga multi-radius,0.022851376640417254
+conf_score,Piksel sensor sendiri,0.022387161837176834
+delta_t,Piksel sensor sendiri,0.02235978458299057
+ti4_rel_gauss,Piksel tetangga terdekat (K=5),0.02218341158378637
+mean_ti4_150,Agregasi tetangga multi-radius,0.021680492617769203
+nn5_ti5,Piksel tetangga terdekat (K=5),0.020840334260198826
+nn1_dlat,Piksel tetangga terdekat (K=5),0.020685978239588274
+mean_ti4_018,Agregasi tetangga multi-radius,0.019931509094419896
+nn3_ti4,Piksel tetangga terdekat (K=5),0.019853662619455908
+ti4_eff,Piksel sensor sendiri,0.019813082870351533
+nn1_dist_pixels,Piksel tetangga terdekat (K=5),0.0196940359105925
+cnt_150,Agregasi tetangga multi-radius,0.01833234520091793
+past_14d_cnt,Histori api hari sebelumnya,0.017775216251745236
+nn2_dlon,Piksel tetangga terdekat (K=5),0.01764057927252369
+ti4_ti5_ratio,Piksel sensor sendiri,0.017216050583964797
+max_rad_005,Agregasi tetangga multi-radius,0.016844780378560558
+rad_proxy,Piksel sensor sendiri,0.01631303796290836
+doy_sin,Waktu & musim,0.01622518426992955
+pass_ti5_p10,Konteks overpass & hari yang sama,0.01589104340481876
+max_ti4_150,Agregasi tetangga multi-radius,0.0158189856308615
+mean_ti5_005,Agregasi tetangga multi-radius,0.015505584108208896
+past_7d_cnt,Histori api hari sebelumnya,0.014987246236362266
+nn1_ti4,Piksel tetangga terdekat (K=5),0.014848728287111077
+rh_anom_30d,Cuaca,0.014714673889349248
+nn2_ti4,Piksel tetangga terdekat (K=5),0.014234858280959758
+wind_speed_10m_mean,Cuaca,0.014145177920317872
+temperature_2m_max,Cuaca,0.014057426763604906
+is_day,Piksel sensor sendiri,0.013755115386759961
+nn2_dlat,Piksel tetangga terdekat (K=5),0.012634436284056976
+sat_cnt_018,Agregasi tetangga multi-radius,0.01224922802734288
+hour_frac,Waktu & musim,0.012194382845189427
+precip_acc_30d,Cuaca,0.011936011318424283
+pass_total,Konteks overpass & hari yang sama,0.011830375485613118
+dist_nearest_sat,Piksel tetangga terdekat (K=5),0.0116699104427974
+temperature_2m_mean,Cuaca,0.011400602131571288
+max_ti4_018,Agregasi tetangga multi-radius,0.01131852400666859
+temp_anom_30d,Cuaca,0.011312012825514778
+rh_mean_7d,Cuaca,0.011085644321097363
+wind_gust_diff,Cuaca,0.01096947390205126
+max_ti4_045,Agregasi tetangga multi-radius,0.010956695326122111
+precip_acc_7d,Cuaca,0.010735693654025222
+pass_cell_cnt,Konteks overpass & hari yang sama,0.010374296137216481
+excess_ti4,Footprint M-band 750 m & latar,0.010207301331116206
+nn3_dlon,Piksel tetangga terdekat (K=5),0.01004579127965037
+mean_ti4_045,Agregasi tetangga multi-radius,0.009976011071531033
+soil_min_7d,Cuaca,0.009861644507906378
+wind_speed_10m_max,Cuaca,0.009854081075109116
+nn2_dist,Piksel tetangga terdekat (K=5),0.009619317115918052
+max_rad_018,Agregasi tetangga multi-radius,0.009615035568598678
+max_excess_ti4_018,Footprint M-band 750 m & latar,0.009347615462420274
+nn4_dlon,Piksel tetangga terdekat (K=5),0.009219573645747133
+nn5_ti4,Piksel tetangga terdekat (K=5),0.009173248736845583
+bg_ti4_ring,Footprint M-band 750 m & latar,0.009024412002374294
+vpd_anom_30d,Cuaca,0.008834757462823821
+mean_ti5_008,Agregasi tetangga multi-radius,0.008816965558667162
+nn4_ti4,Piksel tetangga terdekat (K=5),0.00850954884004618
+diurnal_temp,Cuaca,0.008492773727793784
+sum_rad_045,Agregasi tetangga multi-radius,0.008327683802834551
+max_rad_045,Agregasi tetangga multi-radius,0.0083178992325539
+precipitation_sum,Cuaca,0.008270692809002535
+nn3_dlat,Piksel tetangga terdekat (K=5),0.00825549515639354
+excess_ti5,Footprint M-band 750 m & latar,0.008203024933958315
+ti5_above_pass_bg,Konteks overpass & hari yang sama,0.00792649193032696
+day_cell05_cnt,Konteks overpass & hari yang sama,0.007909236835873131
+conf_nominal,Piksel sensor sendiri,0.00786620482743518
+nn3_dist,Piksel tetangga terdekat (K=5),0.00774748212523595
+m_mean_ti5,Footprint M-band 750 m & latar,0.007694799441810671
+hour_sin,Waktu & musim,0.007543668876741223
+vapour_pressure_deficit_max,Cuaca,0.007389251765540251
+nbr_gauss_ti5,Piksel tetangga terdekat (K=5),0.007259819602937422
+sum_rad_005,Agregasi tetangga multi-radius,0.007234770298272391
+nn5_dlon,Piksel tetangga terdekat (K=5),0.00702308058788125
+max_rad_150,Agregasi tetangga multi-radius,0.006993658879721624
+relative_humidity_2m_mean,Cuaca,0.0068346824043557
+soil_min_30d,Cuaca,0.006619891640112835
+nn5_dlat,Piksel tetangga terdekat (K=5),0.006583900441971802
+nn1_conf,Piksel tetangga terdekat (K=5),0.006556699698458349
+past_3d_cnt,Histori api hari sebelumnya,0.006472694958106467
+past_1d_cnt,Histori api hari sebelumnya,0.006471187756215726
+soil_moisture_0_to_7cm_mean,Cuaca,0.006458164371200308
+cnt_018,Agregasi tetangga multi-radius,0.006372060283460403
+ti5_eff,Piksel sensor sendiri,0.0062598024438867955
+nn4_dist,Piksel tetangga terdekat (K=5),0.006179385835321739
+sum_rad_018,Agregasi tetangga multi-radius,0.005997237999932294
+vpd_max_7d,Cuaca,0.005906185414401106
+delta_t_day,Piksel sensor sendiri,0.005548035432814616
+nn5_dist,Piksel tetangga terdekat (K=5),0.005412098379208582
+nn4_dlat,Piksel tetangga terdekat (K=5),0.004976277096110394
+sat_cnt_150,Agregasi tetangga multi-radius,0.004839073236557175
+sum_rad_150,Agregasi tetangga multi-radius,0.004258382890854453
+nn2_conf,Piksel tetangga terdekat (K=5),0.003335777211665007
+sat_cnt_045,Agregasi tetangga multi-radius,0.003133402564453242
+m_sat_cnt,Footprint M-band 750 m & latar,0.002995375499465487
+nn5_conf,Piksel tetangga terdekat (K=5),0.002492761993267829
+nn3_conf,Piksel tetangga terdekat (K=5),0.0024465979188012642
+nn4_conf,Piksel tetangga terdekat (K=5),0.0024134021779723003
+nbr_gauss_sat,Piksel tetangga terdekat (K=5),0.002271010769637615
+sat_cnt_008,Agregasi tetangga multi-radius,0.0021945233844032864
+sat_cnt_005,Agregasi tetangga multi-radius,0.0020737659260814693
+nn5_sat,Piksel tetangga terdekat (K=5),0.002005482547355264
+nn1_sat,Piksel tetangga terdekat (K=5),0.0018677282605202281
+nn2_sat,Piksel tetangga terdekat (K=5),0.0013093708122036277
+nn3_sat,Piksel tetangga terdekat (K=5),0.0012042633470741046
+nn4_sat,Piksel tetangga terdekat (K=5),0.001187649000536665
+conf_high,Piksel sensor sendiri,0.001047260046742815
+is_sat,Piksel sensor sendiri,0.0009095411612199039
+fold_cnt_008,Agregasi tetangga multi-radius,0.0006176403299485745
+nn3_fold,Piksel tetangga terdekat (K=5),0.0005153708557714938
+nn1_fold,Piksel tetangga terdekat (K=5),0.0003522052249863844
+fold_cnt_018,Agregasi tetangga multi-radius,0.0003336753196857546
+fold_cnt_005,Agregasi tetangga multi-radius,0.0003144476297544219
+fold_cnt_150,Agregasi tetangga multi-radius,0.00029322863777969194
+fold_cnt_045,Agregasi tetangga multi-radius,0.0002503680926674804
+is_fold,Piksel sensor sendiri,0.0001661870404364817
+nn2_fold,Piksel tetangga terdekat (K=5),6.172769748901723e-05
+is_ti5_anom,Piksel sensor sendiri,0.0
+nn5_fold,Piksel tetangga terdekat (K=5),0.0
+nn4_fold,Piksel tetangga terdekat (K=5),0.0
