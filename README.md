@@ -2,7 +2,7 @@
 
 > **Revisi 2 Des 2026 (branch `xai-dan-perbaikan`).** Audit update data 2026 + *forecast*, perbaikan evaluasi, dan penambahan **Explainable AI**. Ringkasnya:
 > 1. Cuaca 2026 sebelumnya dari Open-Meteo (ERA5), sedangkan data latih 2021–2025 dari NASA POWER. Definisinya beda (VPD Okt 2026 1,86 kPa vs 0,57 kPa di Okt 2023). `scripts/fetch_weather_2026.py` sekarang memakai NASA POWER, dan notebook mengecek konsistensi ini di Bagian 2B.
-> 2. Hari terakhir data VIIRS 2026 (2 Nov, baru 24 titik) otomatis dibuang. Dataset 2026 kini menyimpan *padding* sejak 24 Sep agar fitur histori api di awal Oktober benar.
+> 2. Data VIIRS 2026 berhenti di 2 Nov karena **satelit Suomi-NPP berhenti mengirim data 2 Nov 2026 13:00 UTC** (penggantinya NOAA-20/NOAA-21). Hari yang tidak lengkap (2 Nov, 24 titik) otomatis dibuang. Dataset 2026 kini menyimpan *padding* sejak 24 Sep agar fitur histori api di awal Oktober benar.
 > 3. `cum_prior_cell02` (kumulatif sejak 2021, tidak stasioner) diganti `past_14d_cnt`. Bug `nbr_gauss_ti4/ti5` = 0 K untuk titik tanpa tetangga (21% data) diperbaiki; bug ini ditemukan lewat PDP.
 > 4. Grafik & analisis per band memakai **Pass-Group Split**, dan **bobot ensemble dipilih dari validasi**.
 > 5. **Bagian 8D — XAI:** *permutation importance*, SHAP global & lokal, PDP/ICE, LIME (JST), dan SHAP untuk *early warning*.
@@ -19,7 +19,7 @@ Folder `data/` berisi dataset baru multi-tahun (2021–2025) beserta beberapa be
 | `grid_cells.csv` | 221 × 4 | 221 sel (0,5°) | **Dipakai** | Referensi koordinat grid cuaca 0,5° (`n_points` masih menghitung `type=2,3`). |
 | `data_karhutla_kalimantan_cleaned.csv` | 35.826 × 9 | Okt–Nov 2026 | **Tidak dipakai** | Berasal dari dataset lama (15 hari); tidak cocok dengan `nasa_viirs_kalimantan_raw.csv` baru. |
 | `hourly_weather.csv` | 850.080 × 9 | 2026-10-11 s/d 2026-11-02 | **Tidak dipakai** | Grid 0,1° untuk periode Okt–Nov 2026; **0% irisan tanggal** dengan data 2021–2025. |
-| `nasa_viirs_kalimantan_2026_raw.csv` | 111.795 × 14 | 2026-09-24 s/d 2026-11-02 | **Uji 2026** | VIIRS NRT. Tanggal 2 Nov baru terisi sebagian (24 titik) sehingga otomatis dibuang. Perlu diambil ulang 31 Agt–30 Nov. |
+| `nasa_viirs_kalimantan_2026_raw.csv` | 111.795 × 14 | 2026-09-24 s/d 2026-11-02 | **Uji 2026** | VIIRS S-NPP NRT. **Suomi-NPP berhenti mengirim data 2 Nov 2026 13:00 UTC**, jadi 2 Nov hanya 24 titik dan otomatis dibuang; data setelahnya harus dari NOAA-20/NOAA-21 (sensor identik). Ambil ulang 31 Agt–1 Nov untuk padding 30 hari. |
 | `daily_weather_2026.csv` | 20.111 × 10 | 2026-09-01 s/d 2026-11-30 | **Uji 2026 (perlu diganti)** | Masih Open-Meteo ERA5, berbeda sumber dengan data latih. Ambil ulang dengan `scripts/fetch_weather_2026.py` (NASA POWER). |
 | `data_karhutla_dengan_cuaca_2026.csv` | 111.795 × 55 | 2026-09-24 s/d 2026-11-02 | **Uji 2026** | Keluaran `scripts/build_dataset_2026.py`. Sebelum 1 Okt = *padding* fitur; evaluasi 1 Okt–1 Nov (95.609 titik vegetasi). |
 
@@ -145,7 +145,7 @@ Temuan utama:
 pip install -r requirements.txt
 
 # (1) Perbarui data 2026 (butuh internet; FIRMS_MAP_KEY dari https://firms.modaps.eosdis.nasa.gov/api/map_key/)
-$env:FIRMS_MAP_KEY="<MAP_KEY>"; python -u scripts/fetch_viirs_2026.py   # 31 Agt - 30 Nov 2026
+$env:FIRMS_MAP_KEY="<MAP_KEY>"; python -u scripts/fetch_viirs_2026.py   # 31 Agt - 1 Nov 2026 (S-NPP berhenti 2 Nov 2026)
 python -u scripts/fetch_weather_2026.py                                  # NASA POWER, sama dengan data latih
 python -u scripts/build_dataset_2026.py
 
@@ -154,3 +154,27 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeou
 ```
 
 Untuk sekadar mengecek kode berjalan (misalnya di laptop tanpa GPU), set environment variable `MODE_CEPAT=1` sebelum menjalankan notebook: epoch & iterasi dipangkas (±17 menit di CPU), dan angkanya **tidak untuk dilaporkan**.
+
+---
+
+## 8. Data Tambahan (scraping)
+
+Semua data tambahan diambil dengan satu script. Jalankan dari root repo:
+
+```powershell
+pip install requests pandas numpy scipy geopandas pyogrio shapely rasterio
+$env:FIRMS_MAP_KEY="<MAP_KEY>"     # isi di terminal saja, JANGAN ditulis di file / di-commit
+python -u scripts/scrape_data_tambahan.py
+```
+
+| Langkah | Isi | Output |
+|---|---|---|
+| `snpp2026` | VIIRS Suomi-NPP 31 Agt–1 Nov 2026 (padding 30 hari; S-NPP berhenti 2 Nov 2026) | `data/nasa_viirs_kalimantan_2026_raw.csv` |
+| `cuaca2026`, `bangun2026` | Cuaca 2026 dari NASA POWER + gabung ulang dataset 2026 | `data/daily_weather_2026.csv`, `data/data_karhutla_dengan_cuaca_2026.csv` |
+| `noaa20`, `bangun_noaa20` | VIIRS NOAA-20 (pengganti S-NPP, sensor identik) 2021–2025 + 2026, digabung dengan cuaca | `data/data_karhutla_noaa20_dengan_cuaca*.csv` |
+| `gambut` | PEATMAP (Xu dkk. 2018, CC BY 4.0) | `data/gambut_kalimantan.gpkg` |
+| `fitur` | Per lokasi titik api: gambut (0/1), jarak ke gambut, kelas & proporsi tutupan lahan ESA WorldCover 2021 dalam ~310 m | `data/fitur_lahan_titik.csv` |
+
+Script bisa dihentikan lalu dijalankan ulang (hasil per potongan disimpan di `data/cache/`, sudah di-`.gitignore`). Unduhan WorldCover bisa mencapai beberapa GB. Untuk menjalankan sebagian: `python -u scripts/scrape_data_tambahan.py --langkah gambut fitur`.
+
+Belum termasuk karena butuh akun: indeks bahaya kebakaran (FWI/Drought Code) dari Copernicus CEMS (akun Copernicus + API key), dan tutupan lahan tahunan MapBiomas Indonesia (Google Earth Engine).

@@ -1,13 +1,22 @@
 """
 Tarik data hotspot VIIRS S-NPP (Near Real-Time) untuk Kalimantan
-periode 31 Agu - 30 Nov 2026 (Okt-Nov 2026 + 31 hari padding) menggunakan
+periode 31 Agu - 1 Nov 2026 (Oktober 2026 + 31 hari padding) menggunakan
 NASA FIRMS Area API.
+
+PENTING - satelit Suomi-NPP sudah berhenti:
+NOAA/NASA menghentikan pengiriman semua data Suomi-NPP pada 2 November 2026
+pukul 13:00 UTC. Itu sebabnya data 2026 berhenti di 2 Nov (hari itu hanya
+24 titik). Mengambil ulang sampai 30 Nov dari VIIRS_SNPP_NRT TIDAK akan
+menambah data. Pengganti resminya adalah VIIRS di NOAA-20 dan NOAA-21
+(sensor identik, resolusi 375 m sama): ganti SOURCE ke "VIIRS_NOAA20_NRT"
+atau "VIIRS_NOAA21_NRT" untuk data setelah 1 Nov 2026. Model dilatih dengan
+data S-NPP 2021-2025, jadi untuk konsistensi uji 2026 tetap memakai S-NPP
+sampai 1 Nov; data NOAA-20 sebaiknya dipakai sebagai uji lintas-satelit
+terpisah (atau latih ulang dengan VIIRS_NOAA20_SP 2021-2025).
 
 Revisi 2 Des 2026: padding dinaikkan dari 7 ke 31 hari karena early warning
 memakai fitur histori api sampai 30 hari (fire_roll_30d, fire_days_30d) dan
-model FRP memakai past_14d_cnt. File lama hanya berisi 24 Sep - 2 Nov
-(hari 2 Nov pun baru terisi sebagian), jadi jalankan ulang setelah tanggal
-akhir lewat supaya 30 November sudah lengkap.
+model FRP memakai past_14d_cnt.
 
 Jalankan dengan environment variable FIRMS_MAP_KEY:
     $env:FIRMS_MAP_KEY="<MAP_KEY>"; python -u scripts/fetch_viirs_2026.py
@@ -29,7 +38,7 @@ SOURCE = "VIIRS_SNPP_NRT"
 BBOX = "108.7,-4.25,119.5,4.45"  # Kalimantan (selaras dengan raw 2021-2025)
 
 START_DATE = date(2026, 8, 31)
-END_DATE = date(2026, 11, 30)
+END_DATE = date(2026, 11, 1)  # hari penuh terakhir S-NPP (berhenti 2 Nov 2026 13:00 UTC)
 STEP_DAYS = 5  # Batas maksimum per request API FIRMS (1..5 hari)
 
 
