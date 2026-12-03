@@ -154,12 +154,8 @@ python -u scripts/build_dataset_2026.py
 # (2) Jalankan notebook (GPU disarankan; ~15-20 menit di GPU, ~1,5-2 jam di CPU)
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 projek_jst_karhutla.ipynb
 
-# (3) Opsional: eksperimen R² Bagian 9 (LightGBM saja; ±16 menit di CPU 2 core untuk 3 seed)
-python -u scripts/eksperimen_pecutan_r2.py --seeds 42 7 2026
-
-# (4) Opsional: grafik evaluasi Yellowbrick Bagian 10 (±14 menit di CPU 2 core;
-#     tambah --lc-dari-csv untuk ±3 menit kalau outputs/yb_learning_curve.csv sudah ada)
-python -u scripts/evaluasi_yellowbrick.py
+# Notebook sudah termasuk Bagian 8E (eksperimen R², ±16 menit di CPU 2 core) dan
+# 8F (Yellowbrick, ±12 menit di CPU 2 core); 8F butuh  pip install yellowbrick
 ```
 
 Untuk sekadar mengecek kode berjalan (misalnya di laptop tanpa GPU), set environment variable `MODE_CEPAT=1` sebelum menjalankan notebook: epoch & iterasi dipangkas (±17 menit di CPU), dan angkanya **tidak untuk dilaporkan**.
@@ -194,7 +190,7 @@ Belum termasuk karena butuh akun: indeks bahaya kebakaran (FWI/Drought Code) dar
 
 **Kesimpulan singkat:** untuk prediksi FRP **per titik piksel**, R² mentok di **±0,48–0,50** dengan protokol uji yang jujur. Penambahan gambut & tutupan lahan, ganti model, maupun ganti *loss* hanya menambah ±0,01. Penyebabnya bukan salah pilih model, tetapi informasi api ekstrem memang tidak ada di input. R² ≥ 0,70 bisa dicapai secara jujur kalau unit prediksinya **klaster api** (R² ±0,78, baseline naif ±0,31). Angka 0,70 juga **bukan standar universal**: batas "bagus" berbeda per bidang (9.4).
 
-Semua angka di bagian ini dihasilkan oleh `scripts/eksperimen_pecutan_r2.py`. Script itu membangun fitur dengan sel notebook yang sama (S-NPP + NOAA-20 2021–2025, 378.962 titik, 173 fitur), lalu melatih LightGBM Tweedie dengan hiperparameter notebook. Split acak diulang 3 seed (42, 7, 2026). Data mentah per run: `outputs/pecutan_r2_eksperimen.csv`, ringkasan: `outputs/pecutan_r2_ringkasan.csv`, agregasi: `outputs/pecutan_r2_agregat.csv`.
+Semua angka di bagian ini dihasilkan oleh **Bagian 8E notebook** (S-NPP + NOAA-20 2021–2025, 378.962 titik, 173 fitur, LightGBM Tweedie dengan hiperparameter notebook). Split acak diulang 3 seed (42, 7, 2026). Data mentah per run: `outputs/pecutan_r2_eksperimen.csv`, ringkasan: `outputs/pecutan_r2_ringkasan.csv`, agregasi: `outputs/pecutan_r2_agregat.csv`.
 
 ### 9.1 R² per titik (target sama dengan notebook)
 
@@ -249,7 +245,7 @@ Untuk FRP yang target-nya sangat menceng, R² ±0,5 berada di kisaran normal:
 
 ## 10. Evaluasi Visual dengan Yellowbrick
 
-Satu angka skor (R², akurasi) menyembunyikan *di mana* model salah. Bagian ini memakai [Yellowbrick](https://www.scikit-yb.org/) untuk menggambar diagnostik kedua tahap. Semua angka dan gambar dibuat oleh `scripts/evaluasi_yellowbrick.py` dengan model LightGBM yang sama dengan notebook (butuh `pip install yellowbrick`). Ringkasan angka ada di `outputs/yb_ringkasan.csv` dan `outputs/yb_learning_curve.csv`.
+Satu angka skor (R², akurasi) menyembunyikan *di mana* model salah. Bagian ini memakai [Yellowbrick](https://www.scikit-yb.org/) untuk menggambar diagnostik kedua tahap. Semua angka dan gambar dibuat oleh **Bagian 8F notebook** dengan model LightGBM yang sama (butuh `pip install yellowbrick`). Ringkasan angka ada di `outputs/yb_ringkasan.csv` dan `outputs/yb_learning_curve.csv`.
 
 > Catatan teknis: Yellowbrick 1.5 (rilis terakhir) belum mengenali model di scikit-learn ≥ 1.6 sebagai regressor/classifier. Script menambalnya dengan `model._estimator_type = 'regressor'` / `'classifier'`.
 
