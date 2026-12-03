@@ -10,5 +10,6 @@ xgboost
 catboost
 shap
 lime
+yellowbrick
 requests
 jupyter

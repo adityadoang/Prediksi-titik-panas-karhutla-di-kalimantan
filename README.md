@@ -156,6 +156,10 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeou
 
 # (3) Opsional: eksperimen R² Bagian 9 (LightGBM saja; ±16 menit di CPU 2 core untuk 3 seed)
 python -u scripts/eksperimen_pecutan_r2.py --seeds 42 7 2026
+
+# (4) Opsional: grafik evaluasi Yellowbrick Bagian 10 (±14 menit di CPU 2 core;
+#     tambah --lc-dari-csv untuk ±3 menit kalau outputs/yb_learning_curve.csv sudah ada)
+python -u scripts/evaluasi_yellowbrick.py
 ```
 
 Untuk sekadar mengecek kode berjalan (misalnya di laptop tanpa GPU), set environment variable `MODE_CEPAT=1` sebelum menjalankan notebook: epoch & iterasi dipangkas (±17 menit di CPU), dan angkanya **tidak untuk dilaporkan**.
@@ -240,3 +244,40 @@ Tidak. Batas "bagus" adalah konvensi tiap bidang, bukan hukum statistik:
 Untuk FRP yang target-nya sangat menceng, R² ±0,5 berada di kisaran normal:
 - **Thapa dkk. 2024:** prediksi energi api harian per kebakaran dengan *random forest*, R² 0,48 (1 hari ke depan) dan 0,25 (2 hari) pada tahun uji ([Thapa dkk. 2024](https://doi.org/10.1029/2023jd040514)).
 - **Hung dkk. 2025:** R² ±0,71, tetapi untuk prediksi 1 jam ke depan dengan FRP jam itu sendiri sebagai input, jadi tugasnya berbeda ([Hung dkk. 2025](https://doi.org/10.1029/2024gh001253)).
+
+---
+
+## 10. Evaluasi Visual dengan Yellowbrick
+
+Satu angka skor (R², akurasi) menyembunyikan *di mana* model salah. Bagian ini memakai [Yellowbrick](https://www.scikit-yb.org/) untuk menggambar diagnostik kedua tahap. Semua angka dan gambar dibuat oleh `scripts/evaluasi_yellowbrick.py` dengan model LightGBM yang sama dengan notebook (butuh `pip install yellowbrick`). Ringkasan angka ada di `outputs/yb_ringkasan.csv` dan `outputs/yb_learning_curve.csv`.
+
+> Catatan teknis: Yellowbrick 1.5 (rilis terakhir) belum mengenali model di scikit-learn ≥ 1.6 sebagai regressor/classifier. Script menambalnya dengan `model._estimator_type = 'regressor'` / `'classifier'`.
+
+### 10.1 Tahap 2: prediksi FRP per titik
+
+![Diagnostik Yellowbrick untuk prediksi FRP](outputs/yb_regresi_frp.png)
+
+*Gambar 10.1.* LightGBM Tweedie, 173 fitur, split pass-group seed 42 (S-NPP + NOAA-20 2021–2025). (a) `PredictionError`: FRP aktual vs prediksi untuk seluruh titik uji, sumbu log, R² dihitung di skala MW. (b) `ResidualsPlot`: galat = prediksi − aktual (konvensi Yellowbrick), 20.000 titik latih acak dan seluruh titik uji, histogram galat di kanan. (c) `LearningCurve`: 3 lipatan GroupKFold per overpass, 10–100% data latih diambil acak, pita = ±1 sd antar lipatan.
+
+- **(a)** Di ujung kanan, titik berada di bawah garis: **api besar konsisten diprediksi terlalu kecil**. Ini sama dengan temuan Bagian 9.2.
+- **(b)** Galat melebar seiring prediksi membesar. Ekor bawah sampai ±−300 MW adalah api ekstrem yang terlewat, sementara sebagian besar galat dekat nol.
+- **(c) Learning curve menjawab soal "keterbatasan data":**
+
+  | Titik latih | 25 ribu | 63 ribu | 126 ribu | 189 ribu | 253 ribu |
+  |---|---:|---:|---:|---:|---:|
+  | R² validasi | 0,399 | 0,450 | 0,477 | 0,490 | 0,494 |
+  | R² latih | 0,991 | 0,952 | 0,892 | 0,850 | 0,820 |
+
+  Kurva validasi sudah hampir datar: 75% → 100% data hanya menambah +0,004. Celah latih–validasi tetap ±0,33. Artinya, **menambah baris data dengan jenis informasi yang sama hampir tidak menaikkan R² lagi**. Yang kurang adalah *jenis* informasi tentang api ekstrem, bukan jumlah datanya.
+
+### 10.2 Tahap 1: *early warning* besok (t+1)
+
+![Diagnostik Yellowbrick untuk early warning t+1](outputs/yb_early_warning.png)
+
+*Gambar 10.2.* LightGBM classifier pada panel 221 sel × hari (label: besok ada titik api di sel itu). Model dilatih 2021–2024; *early stopping* dan ambang (F1 terbaik) dipilih di validasi 2025; diuji Okt–Nov 2026. (a) `ConfusionMatrix` dan (b) `ClassificationReport` pada ambang validasi; (c) `PrecisionRecallCurve` dan (d) `ROCAUC` dari probabilitas. JST ForecastResNet dan hybrid tidak ikut di sini.
+
+- **Data uji:** 6.851 sel-hari Okt–Nov 2026; 40% di antaranya besoknya ada api.
+- **Pada ambang 0,225:** *recall* 0,91 (2.519 dari 2.768 sel-hari api tertangkap, 249 terlewat), *precision* 0,62 (1.525 dari 4.044 alarm ternyata tidak ada api), F1 0,74.
+- ***Average precision*** 0,82 (tebak acak = 0,40), **ROC-AUC** 0,88.
+- **Kalau alarm palsu terlalu banyak** untuk tim lapangan, naikkan ambang. Kurva (c) menunjukkan berapa *recall* yang dikorbankan untuk tiap kenaikan *precision*.
+- **Hati-hati dengan angka uji 2026:** cek 2B notebook menandai curah hujan Oktober 2026 jauh di bawah rentang 2021–2025. Kalau itu memang kemarau (sumber NASA POWER yang sama), angka ini sah. Kalau sumbernya berbeda, jalankan ulang setelah data cuaca NASA 2026 yang baru masuk.
