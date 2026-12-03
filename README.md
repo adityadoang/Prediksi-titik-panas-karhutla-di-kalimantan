@@ -59,6 +59,8 @@ Folder `data/` berisi dataset baru multi-tahun (2021–2025) beserta beberapa be
 
 Angka di bawah berasal dari eksekusi penuh `projek_jst_karhutla.ipynb` (`MODE_CEPAT = False`, CPU 2 core, ±98 menit) pada **184.448 sampel bersih** 2021–2025. Run GPU bisa sedikit berbeda karena urutan bilangan acak berbeda.
 
+> **Catatan:** tabel Bagian 4 berasal dari versi lama (S-NPP saja, 160 fitur). Notebook sekarang memakai S-NPP + NOAA-20 (378.962 titik) dan 173 fitur termasuk gambut & tutupan lahan. Hasil LightGBM terbaru dengan data ini, diulang 3 seed, ada di **Bagian 9**.
+
 ### 4.1 Pass-Group Split — protokol utama (uji 34.631 titik, tidak ada *overpass* yang sama di latih & uji)
 
 | Model | MSE | RMSE (MW) | MAE (MW) | R² | Acc Mitigasi (%) | Critical Recall (%) |
@@ -134,7 +136,7 @@ Temuan utama:
 - Titik api terisolasi dengan `bright_ti4 = 337,06 K` dan `bright_ti5 = 293,06 K` tanpa tetangga (`cnt_018 = 0`) tetap dapat mencatat `FRP = 391,12 MW` karena FRP VIIRS diturunkan dari **kanal M-13 dual-gain 750m** yang tidak tersedia pada berkas CSV FIRMS.
 - Data yang sangat dibutuhkan untuk pengembangan berikutnya:
   1. **Radiansi/suhu kanal M-13 (750m)** atau sub-pixel fire area/temperature dari produk VIIRS Level-2 (`VNP14IMG`).
-  2. **Peta tutupan lahan, kedalaman gambut, dan NDVI/EVI** untuk membedakan kebakaran gambut (*smoldering*) vs semak/hutan terbuka.
+  2. **Peta tutupan lahan, kedalaman gambut, dan NDVI/EVI** untuk membedakan kebakaran gambut (*smoldering*) vs semak/hutan terbuka. *Update:* sebaran gambut (PEATMAP) dan tutupan lahan (ESA WorldCover) sudah ditambahkan (Bagian 8). Efeknya konsisten tapi kecil, +0,002 s.d. +0,014 R² (Bagian 9). Kedalaman gambut dan NDVI/EVI belum ada.
   3. **Cuaca resolusi lebih tinggi (ERA5-Land 0,1° per jam)** yang diselaraskan ke jam akuisisi satelit (`acq_time`) untuk seluruh rentang 2021–2025.
 
 ---
@@ -151,6 +153,9 @@ python -u scripts/build_dataset_2026.py
 
 # (2) Jalankan notebook (GPU disarankan; ~15-20 menit di GPU, ~1,5-2 jam di CPU)
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 projek_jst_karhutla.ipynb
+
+# Notebook sudah termasuk Bagian 8E (eksperimen R², ±16 menit di CPU 2 core) dan
+# 8F (Yellowbrick, ±12 menit di CPU 2 core); 8F butuh  pip install yellowbrick
 ```
 
 Untuk sekadar mengecek kode berjalan (misalnya di laptop tanpa GPU), set environment variable `MODE_CEPAT=1` sebelum menjalankan notebook: epoch & iterasi dipangkas (±17 menit di CPU), dan angkanya **tidak untuk dilaporkan**.
@@ -178,3 +183,97 @@ python -u scripts/scrape_data_tambahan.py
 Script bisa dihentikan lalu dijalankan ulang (hasil per potongan disimpan di `data/cache/`, sudah di-`.gitignore`). Unduhan WorldCover bisa mencapai beberapa GB. Untuk menjalankan sebagian: `python -u scripts/scrape_data_tambahan.py --langkah gambut fitur`.
 
 Belum termasuk karena butuh akun: indeks bahaya kebakaran (FWI/Drought Code) dari Copernicus CEMS (akun Copernicus + API key), dan tutupan lahan tahunan MapBiomas Indonesia (Google Earth Engine).
+
+---
+
+## 9. Eksperimen "Pecutan" R²: Bisa Tembus 0,70?
+
+**Kesimpulan singkat:** untuk prediksi FRP **per titik piksel**, R² mentok di **±0,48–0,50** dengan protokol uji yang jujur. Penambahan gambut & tutupan lahan, ganti model, maupun ganti *loss* hanya menambah ±0,01. Penyebabnya bukan salah pilih model, tetapi informasi api ekstrem memang tidak ada di input. R² ≥ 0,70 bisa dicapai secara jujur kalau unit prediksinya **klaster api** (R² ±0,78, baseline naif ±0,31). Angka 0,70 juga **bukan standar universal**: batas "bagus" berbeda per bidang (9.4).
+
+Semua angka di bagian ini dihasilkan oleh **Bagian 8E notebook** (S-NPP + NOAA-20 2021–2025, 378.962 titik, 173 fitur, LightGBM Tweedie dengan hiperparameter notebook). Split acak diulang 3 seed (42, 7, 2026). Data mentah per run: `outputs/pecutan_r2_eksperimen.csv`, ringkasan: `outputs/pecutan_r2_ringkasan.csv`, agregasi: `outputs/pecutan_r2_agregat.csv`.
+
+### 9.1 R² per titik (target sama dengan notebook)
+
+| Skenario | Fitur | R² (rata-rata ± sd, 3 seed) | R² skala log |
+|---|---:|---:|---:|
+| Pass-group, tanpa gambut & lahan | 161 | 0,484 ± 0,028 | 0,696 |
+| Pass-group, + gambut & lahan | 173 | 0,492 ± 0,027 | 0,700 |
+| Pass-group, + gambut & lahan, *objective* L2 | 173 | **0,500 ± 0,028** | 0,659 |
+| *Date-group* (semua overpass di hari yang sama satu grup), tanpa lahan | 161 | 0,481 ± 0,021 | 0,690 |
+| *Date-group*, + gambut & lahan | 173 | 0,483 ± 0,021 | 0,693 |
+| Temporal (latih ≤2023, validasi 2024, uji 2025), tanpa lahan | 161 | 0,450 (1 run) | 0,626 |
+| Temporal (uji 2025), + gambut & lahan | 173 | 0,464 (1 run) | 0,628 |
+
+Cara membaca:
+- **Gambut & tutupan lahan membantu, tetapi kecil:** +0,008 di pass-group (naik di 3 dari 3 seed), +0,002 di *date-group*, dan +0,014 di uji tahun 2025.
+- ***Objective* L2** (langsung meminimalkan MSE) menambah ±0,009 R² skala MW, tetapi R² skala log turun (titik api kecil jadi kurang akurat). Pilih sesuai metrik utama laporan.
+- **Pass-group ≈ *date-group*:** tidak ada tanda kebocoran dari S-NPP dan NOAA-20 yang memotret api yang sama selang ±50 menit.
+- **Variasi antar seed ±0,02–0,03.** Selisih di bawah 0,03 dari satu kali run belum bisa disebut perbaikan. Angka 0,53 dari *random split* tidak dipakai karena piksel satu overpass bocor antara latih dan uji.
+
+### 9.2 Kenapa mentok di ±0,5
+
+- **1% titik uji dengan galat terbesar menyumbang 63–66% dari total MSE.** Seandainya 1% itu saja ditebak tepat, R² naik ke 0,80–0,84.
+- Titik-titik itu adalah api ekstrem yang dari input 375 m terlihat biasa (lihat SHAP titik meleset di Bagian 5). FRP VIIRS dihitung dari kanal M-13 750 m yang tidak ada di CSV FIRMS. Memakai M-13 atau turunannya sebagai fitur sama dengan membocorkan target.
+- JST, LightGBM, XGBoost, CatBoost, dan *hybrid* mentok di kisaran yang sama. Artinya batasnya ada di informasi input, bukan di pilihan model.
+
+### 9.3 Jalur jujur ke R² ≥ 0,70: prediksi per klaster api
+
+Prediksi per titik dari model yang sama dijumlahkan per kelompok di data uji, lalu dibandingkan dengan jumlah FRP aktual. Kelompoknya berbasis grid per overpass, bukan deteksi klaster yang sebenarnya. Pembandingnya adalah tebakan naif "jumlah titik × rata-rata FRP data latih".
+
+| Tingkat agregasi | Pass-group | *Date-group* | Temporal 2025 | Baseline naif |
+|---|---:|---:|---:|---:|
+| Klaster api: sel 0,05° (±5,5 km) per overpass | **0,784** | **0,790** | **0,757** | 0,30–0,33 |
+| Sel 0,5° (±55 km) per overpass | 0,948 | 0,942 | 0,944 | 0,74–0,75 |
+
+- **Klaster api adalah pilihan yang disarankan.** Model jauh di atas baseline naif (0,78 vs 0,31), jadi informasi dari fitur benar-benar terpakai. Unit ini juga lebih berguna untuk menentukan prioritas pemadaman (satu kejadian api, bukan satu piksel 375 m). Ini sejalan dengan [Freeborn dkk. 2014](https://doi.org/10.1002/2013GL059086) (not read in full): ketidakpastian FRP per piksel MODIS ±26,6%, turun di bawah ±5% kalau lebih dari ±50 piksel digabung.
+- **Sel 0,5°:** R² tinggi, tetapi baseline naif sudah 0,74. Kalau dilaporkan, selalu sandingkan dengan baseline.
+- **R² skala log (±0,70)** boleh dilaporkan sebagai metrik tambahan yang mengukur ketepatan orde besar, dengan label yang jelas.
+- **Yang tidak boleh** dipakai untuk menaikkan angka: *random split*, fitur turunan M-13/FRP, membuang *outlier* dari data uji, atau memilih periode uji yang menguntungkan.
+
+### 9.4 Apakah "R² bagus kalau > 0,70" berlaku umum?
+
+Tidak. Batas "bagus" adalah konvensi tiap bidang, bukan hukum statistik:
+- **Riset marketing (PLS-SEM):** 0,75 / 0,50 / 0,25 disebut kuat / sedang / lemah ([Hair dkk. 2011](https://doi.org/10.2753/MTP1069-6679190202), not read in full).
+- **Ilmu perilaku:** R² ±0,26 sudah termasuk efek "besar" ([Cohen 2013](https://doi.org/10.4324/9780203771587), not read in full).
+- **Model hidrologi:** NSE > 0,50 sudah "memuaskan" ([Moriasi dkk. 2007](https://doi.org/10.13031/2013.23153), not read in full).
+
+Untuk FRP yang target-nya sangat menceng, R² ±0,5 berada di kisaran normal:
+- **Thapa dkk. 2024:** prediksi energi api harian per kebakaran dengan *random forest*, R² 0,48 (1 hari ke depan) dan 0,25 (2 hari) pada tahun uji ([Thapa dkk. 2024](https://doi.org/10.1029/2023jd040514)).
+- **Hung dkk. 2025:** R² ±0,71, tetapi untuk prediksi 1 jam ke depan dengan FRP jam itu sendiri sebagai input, jadi tugasnya berbeda ([Hung dkk. 2025](https://doi.org/10.1029/2024gh001253)).
+
+---
+
+## 10. Evaluasi Visual dengan Yellowbrick
+
+Satu angka skor (R², akurasi) menyembunyikan *di mana* model salah. Bagian ini memakai [Yellowbrick](https://www.scikit-yb.org/) untuk menggambar diagnostik kedua tahap. Semua angka dan gambar dibuat oleh **Bagian 8F notebook** dengan model LightGBM yang sama (butuh `pip install yellowbrick`). Ringkasan angka ada di `outputs/yb_ringkasan.csv` dan `outputs/yb_learning_curve.csv`.
+
+> Catatan teknis: Yellowbrick 1.5 (rilis terakhir) belum mengenali model di scikit-learn ≥ 1.6 sebagai regressor/classifier. Script menambalnya dengan `model._estimator_type = 'regressor'` / `'classifier'`.
+
+### 10.1 Tahap 2: prediksi FRP per titik
+
+![Diagnostik Yellowbrick untuk prediksi FRP](outputs/yb_regresi_frp.png)
+
+*Gambar 10.1.* LightGBM Tweedie, 173 fitur, split pass-group seed 42 (S-NPP + NOAA-20 2021–2025). (a) `PredictionError`: FRP aktual vs prediksi untuk seluruh titik uji, sumbu log, R² dihitung di skala MW. (b) `ResidualsPlot`: galat = prediksi − aktual (konvensi Yellowbrick), 20.000 titik latih acak dan seluruh titik uji, histogram galat di kanan. (c) `LearningCurve`: 3 lipatan GroupKFold per overpass, 10–100% data latih diambil acak, pita = ±1 sd antar lipatan.
+
+- **(a)** Di ujung kanan, titik berada di bawah garis: **api besar konsisten diprediksi terlalu kecil**. Ini sama dengan temuan Bagian 9.2.
+- **(b)** Galat melebar seiring prediksi membesar. Ekor bawah sampai ±−300 MW adalah api ekstrem yang terlewat, sementara sebagian besar galat dekat nol.
+- **(c) Learning curve menjawab soal "keterbatasan data":**
+
+  | Titik latih | 25 ribu | 63 ribu | 126 ribu | 189 ribu | 253 ribu |
+  |---|---:|---:|---:|---:|---:|
+  | R² validasi | 0,399 | 0,450 | 0,477 | 0,490 | 0,494 |
+  | R² latih | 0,991 | 0,952 | 0,892 | 0,850 | 0,820 |
+
+  Kurva validasi sudah hampir datar: 75% → 100% data hanya menambah +0,004. Celah latih–validasi tetap ±0,33. Artinya, **menambah baris data dengan jenis informasi yang sama hampir tidak menaikkan R² lagi**. Yang kurang adalah *jenis* informasi tentang api ekstrem, bukan jumlah datanya.
+
+### 10.2 Tahap 1: *early warning* besok (t+1)
+
+![Diagnostik Yellowbrick untuk early warning t+1](outputs/yb_early_warning.png)
+
+*Gambar 10.2.* LightGBM classifier pada panel 221 sel × hari (label: besok ada titik api di sel itu). Model dilatih 2021–2024; *early stopping* dan ambang (F1 terbaik) dipilih di validasi 2025; diuji Okt–Nov 2026. (a) `ConfusionMatrix` dan (b) `ClassificationReport` pada ambang validasi; (c) `PrecisionRecallCurve` dan (d) `ROCAUC` dari probabilitas. JST ForecastResNet dan hybrid tidak ikut di sini.
+
+- **Data uji:** 6.851 sel-hari Okt–Nov 2026; 40% di antaranya besoknya ada api.
+- **Pada ambang 0,225:** *recall* 0,91 (2.519 dari 2.768 sel-hari api tertangkap, 249 terlewat), *precision* 0,62 (1.525 dari 4.044 alarm ternyata tidak ada api), F1 0,74.
+- ***Average precision*** 0,82 (tebak acak = 0,40), **ROC-AUC** 0,88.
+- **Kalau alarm palsu terlalu banyak** untuk tim lapangan, naikkan ambang. Kurva (c) menunjukkan berapa *recall* yang dikorbankan untuk tiap kenaikan *precision*.
+- **Hati-hati dengan angka uji 2026:** cek 2B notebook menandai curah hujan Oktober 2026 jauh di bawah rentang 2021–2025. Kalau itu memang kemarau (sumber NASA POWER yang sama), angka ini sah. Kalau sumbernya berbeda, jalankan ulang setelah data cuaca NASA 2026 yang baru masuk.

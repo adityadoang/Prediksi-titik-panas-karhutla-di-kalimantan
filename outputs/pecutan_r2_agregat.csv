@@ -1,0 +1,15 @@
+eksperimen,seed,tingkat,n_kelompok,R2_model,R2_baseline_jumlah_titik
+"A2 pass-group, + gambut & lahan",42,"klaster api 0,05° per overpass",38401,0.7884083154257487,0.2742042257858258
+"A2 pass-group, + gambut & lahan",42,"sel 0,5° per overpass",16574,0.934175363730833,0.670174248553205
+"B date-group, + lahan",42,"klaster api 0,05° per overpass",41945,0.7894257349572019,0.3418187015649029
+"B date-group, + lahan",42,"sel 0,5° per overpass",17688,0.9358073720319292,0.7058265025714385
+"T2 temporal 2025, + lahan",42,"klaster api 0,05° per overpass",35686,0.7565674919039285,0.29854262361123174
+"T2 temporal 2025, + lahan",42,"sel 0,5° per overpass",13882,0.9437005540469958,0.7490344721825599
+"A2 pass-group, + gambut & lahan",7,"klaster api 0,05° per overpass",36341,0.8115615380636139,0.3521764900060024
+"A2 pass-group, + gambut & lahan",7,"sel 0,5° per overpass",15049,0.9552155918258135,0.7574708088498877
+"B date-group, + lahan",7,"klaster api 0,05° per overpass",35488,0.7999342518416925,0.31071649446656224
+"B date-group, + lahan",7,"sel 0,5° per overpass",14410,0.9429247190616807,0.7280756888348521
+"A2 pass-group, + gambut & lahan",2026,"klaster api 0,05° per overpass",42043,0.750738126932678,0.2988982877818388
+"A2 pass-group, + gambut & lahan",2026,"sel 0,5° per overpass",16091,0.9543842217521792,0.7792014851821893
+"B date-group, + lahan",2026,"klaster api 0,05° per overpass",44870,0.7804678936523137,0.34356879334733226
+"B date-group, + lahan",2026,"sel 0,5° per overpass",17758,0.9481380292884292,0.7720963123367348

@@ -1,0 +1,12 @@
+bagian,metrik,nilai
+regresi FRP,R2 uji pass-group (seed 42),0.5180379461544822
+regresi FRP,R2 validasi learning curve pada data latih terkecil,0.3991930412650751
+regresi FRP,R2 validasi learning curve pada 100% data latih,0.49383687010951977
+early warning t+1,ambang (F1 terbaik validasi 2025),0.22499999999999998
+early warning t+1,prevalensi uji 2026,0.4040286089621953
+early warning t+1,precision,0.6228981206726014
+early warning t+1,recall,0.9100433526011561
+early warning t+1,F1,0.7395772166764533
+early warning t+1,Average Precision (PR-AUC),0.8233514701164117
+early warning t+1,ROC-AUC,0.8774692649205291
+early warning t+1,TP / FP / FN / TN,2519 / 1525 / 249 / 2558
